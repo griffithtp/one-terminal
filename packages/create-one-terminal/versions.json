@@ -2,6 +2,52 @@
   "schemaVersion": 1,
   "versions": [
     {
+      "version": "0.4.11",
+      "releaseDate": "2026-11-28",
+      "breaking": false,
+      "changelogUrl": "https://github.com/one-terminal/one-terminal/releases/tag/v0.4.11",
+      "migrations": [
+        {
+          "type": "dep-bump",
+          "id": "0.4.11-bump-electron",
+          "target": "apps/electron-host/package.json",
+          "description": "Bump electron to 43 in electron-host (Electron sandbox and cross-origin advisories; 41 and 42 are out of upstream support)",
+          "deps": [
+            {
+              "name": "electron",
+              "ecosystem": "npm",
+              "newVersion": "43.8.13"
+            }
+          ],
+          "appliesTo": "enterprise"
+        },
+        {
+          "type": "structural",
+          "id": "0.4.11-electron-binary-download",
+          "target": "packages/ot-core/src/electron_host.rs",
+          "description": "Dev auto-install also downloads the Electron binary (Electron 42+ no longer does it in postinstall)",
+          "operations": [
+            {
+              "op": "insert-after-line-matching",
+              "pattern": "use crate::engine::{binding_path, EngineBinding};",
+              "content": "\n/// `npm` arguments that download the Electron binary once the electron-host\n/// package is installed. Since Electron 42 the `electron` npm package no\n/// longer does this in `postinstall`, so `npm install` alone leaves\n/// `electron/dist/` empty.\n///\n/// The workspace is named by its path, not its package name, so this line\n/// is the same in every scaffolded workspace whatever its npm scope.\n/// `--no` stops npm fetching an `install-electron` package from the registry\n/// if the local bin is missing (electron older than 42).\nconst DOWNLOAD_ELECTRON_ARGS: [&str; 6] = [\n    \"exec\",\n    \"--no\",\n    \"-w\",\n    \"apps/electron-host\",\n    \"--\",\n    \"install-electron\",\n];"
+            },
+            {
+              "op": "insert-after-line-matching",
+              "pattern": "    if status.success() {",
+              "content": "        let mut download = std::process::Command::new(npm);\n        download\n            .args(DOWNLOAD_ELECTRON_ARGS)\n            .current_dir(workspace_root);\n        configure(&mut download, ElectronCommand::Install);\n        let downloaded = download\n            .status()\n            .map_err(|e| format!(\"failed to run npm: {e}\"))?;\n        if !downloaded.success() {\n            return Err(format!(\n                \"downloading the Electron binary failed; \\\n                 run `npm run setup:electron-host` manually from {}\",\n                workspace_root.display()\n            ));\n        }"
+            },
+            {
+              "op": "replace-line-matching",
+              "pattern": "Electron binary not found — install it via the engine picker",
+              "replacement": "        \"Electron binary not found — install it via the engine picker, set OT_ELECTRON_BIN, or run `npm run setup:electron-host` from the workspace root (cache: {}, shell: {})\","
+            }
+          ],
+          "appliesTo": "both"
+        }
+      ]
+    },
+    {
       "version": "0.4.10",
       "releaseDate": "2026-11-28",
       "breaking": false,

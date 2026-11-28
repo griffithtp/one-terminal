@@ -26,7 +26,7 @@
     "test:telemetry-client": "npm -w @<%= orgScope %>/telemetry test",
     "build:app-directory": "npm -w @<%= orgScope %>/app-directory run build",
     "build:tauri-webview-host": "cargo build -p tauri-webview-host",
-    "setup:electron-host": "npm install -w @<%= orgScope %>/electron-host",
+    "setup:electron-host": "npm install -w @<%= orgScope %>/electron-host && npm exec --no -w @<%= orgScope %>/electron-host -- install-electron",
     "start:electron-host": "npm -w @<%= orgScope %>/electron-host start",
     "dev:all:electron": "concurrently --kill-others-on-fail -n appd,cda,terminal -c blue,green,magenta \"npm run dev:app-directory\" \"npm run dev:desktop-agent:electron\" \"npm run dev:terminal:electron\"",
     "build:all": "npm -w @<%= orgScope %>/one-terminal run build && npm -w @<%= orgScope %>/desktop-agent run build && npm -w @<%= orgScope %>/app-directory run build",
