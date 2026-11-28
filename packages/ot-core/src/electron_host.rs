@@ -23,6 +23,24 @@ use std::path::{Path, PathBuf};
 
 use crate::engine::{binding_path, EngineBinding};
 
+/// `npm` arguments that download the Electron binary once the electron-host
+/// package is installed. Since Electron 42 the `electron` npm package no
+/// longer does this in `postinstall`, so `npm install` alone leaves
+/// `electron/dist/` empty.
+///
+/// The workspace is named by its path, not its package name, so this line
+/// is the same in every scaffolded workspace whatever its npm scope.
+/// `--no` stops npm fetching an `install-electron` package from the registry
+/// if the local bin is missing (electron older than 42).
+const DOWNLOAD_ELECTRON_ARGS: [&str; 6] = [
+    "exec",
+    "--no",
+    "-w",
+    "apps/electron-host",
+    "--",
+    "install-electron",
+];
+
 /// Resolve the directory that contains the electron-host shell entry point.
 pub fn locate_electron_shell() -> Result<PathBuf, String> {
     if let Ok(raw) = std::env::var("OT_ELECTRON_HOST_OVERRIDE") {
@@ -76,7 +94,7 @@ pub fn locate_electron_binary(
     }
 
     Err(format!(
-        "Electron binary not found — install it via the engine picker, set OT_ELECTRON_BIN, or run `npm install -w @one-terminal/electron-host` (cache: {}, shell: {})",
+        "Electron binary not found — install it via the engine picker, set OT_ELECTRON_BIN, or run `npm run setup:electron-host` from the workspace root (cache: {}, shell: {})",
         cache_dir.display(),
         shell_dir.display(),
     ))
@@ -146,8 +164,9 @@ pub fn spawn_electron_app(
 /// Which command [`spawn_electron_app_with`]'s `configure` is adjusting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ElectronCommand {
-    /// Dev mode's `npm install` that fetches Electron. npm runs third-party
-    /// install scripts: give it nothing meant for the host.
+    /// Dev mode's `npm` commands that fetch Electron (`npm install`, then the
+    /// package's `install-electron` bin). npm runs third-party install
+    /// scripts: give them nothing meant for the host.
     Install,
     /// The Electron host itself.
     Host,
@@ -194,7 +213,8 @@ pub fn spawn_electron_app_with(
 }
 
 /// Run `npm install -w @one-terminal/electron-host` from the workspace root
-/// derived from the shell directory (`shell_dir/../../`).
+/// derived from the shell directory (`shell_dir/../../`), then download the
+/// Electron binary ([`DOWNLOAD_ELECTRON_ARGS`]).
 fn auto_install_binary(
     shell_dir: &Path,
     configure: &dyn Fn(&mut std::process::Command, ElectronCommand),
@@ -227,6 +247,21 @@ fn auto_install_binary(
         .map_err(|e| format!("failed to run npm: {e}"))?;
 
     if status.success() {
+        let mut download = std::process::Command::new(npm);
+        download
+            .args(DOWNLOAD_ELECTRON_ARGS)
+            .current_dir(workspace_root);
+        configure(&mut download, ElectronCommand::Install);
+        let downloaded = download
+            .status()
+            .map_err(|e| format!("failed to run npm: {e}"))?;
+        if !downloaded.success() {
+            return Err(format!(
+                "downloading the Electron binary failed; \
+                 run `npm run setup:electron-host` manually from {}",
+                workspace_root.display()
+            ));
+        }
         tracing::info!("install complete — Electron binary ready");
         Ok(())
     } else {
@@ -235,5 +270,26 @@ fn auto_install_binary(
              run it manually from {}",
             workspace_root.display()
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn download_args_run_the_electron_packages_install_bin() {
+        // Electron 42+ only fetches its binary through this bin, not postinstall.
+        assert_eq!(
+            DOWNLOAD_ELECTRON_ARGS,
+            [
+                "exec",
+                "--no",
+                "-w",
+                "apps/electron-host",
+                "--",
+                "install-electron"
+            ]
+        );
     }
 }
