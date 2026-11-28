@@ -219,7 +219,7 @@ npm run setup:electron-host
 npm run dev:terminal:electron
 ```
 
-`dev:terminal:electron` sets `OT_ELECTRON_HOST_OVERRIDE=$INIT_CWD/apps/electron-host` so the Terminal resolves the shell folder without needing a production release layout. The Electron binary is found automatically by walking up from that folder to the workspace root's `node_modules/electron/dist/`.
+`dev:terminal:electron` sets `OT_ELECTRON_HOST_OVERRIDE=$INIT_CWD/apps/electron-host` so the Terminal resolves the shell folder without needing a production release layout. The Electron binary is found automatically by walking up from that folder to the nearest `node_modules/electron/dist/` (filled by `npm run setup:electron-host`).
 
 To confirm Electron is wired up: open an app with an `electron` engine binding — a new, separate Electron window appears. Use `F12` or `Cmd/Ctrl+Shift+I` in that window to open DevTools.
 

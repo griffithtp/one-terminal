@@ -16,8 +16,8 @@
 //!   1. `OT_ELECTRON_BIN` env var — explicit override.
 //!   2. The catalog-installed runtime at
 //!      `<cache-root>/electron/<version>/`.
-//!   3. The shell's own `node_modules/electron/dist/` — populated by
-//!      `npm install -w @one-terminal/electron-host` during development.
+//!   3. The nearest `node_modules/electron/dist/` from the shell folder up —
+//!      populated by `npm run setup:electron-host` during development.
 
 use std::path::{Path, PathBuf};
 
