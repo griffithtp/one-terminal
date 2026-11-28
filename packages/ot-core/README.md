@@ -56,7 +56,7 @@ Shared launcher for `apps/electron-host/`. Both the Desktop Agent and the Termin
 
 1. `OT_ELECTRON_BIN` env var — explicit path override
 2. `<cache_root>/electron/<version>/` — catalog-installed runtime (production)
-3. Walk up from `shell_dir` to find `node_modules/electron/dist/` — picks up the npm-hoisted package in the monorepo root after `npm run setup:electron-host`
+3. Walk up from `shell_dir` to find `node_modules/electron/dist/` — picks up the npm package (nested under the shell or hoisted to the monorepo root) after `npm run setup:electron-host`
 
 **Environment variables** read by `locate_electron_shell` / `locate_electron_binary`:
 

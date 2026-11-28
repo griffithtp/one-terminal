@@ -38,7 +38,7 @@ From the **monorepo root**:
 npm run setup:electron-host
 ```
 
-This runs `npm install -w @<%= orgScope %>/electron-host`, which downloads the `electron` npm package (Chromium binary) into the workspace. Because npm workspaces hoist packages, the binary lands at `node_modules/electron/dist/`.
+This runs `npm install -w @<%= orgScope %>/electron-host`, then the package's `install-electron` bin to download the Electron binary (since Electron 42 the npm package no longer downloads it in `postinstall`). The download script needs Node.js 22.12 or later, which Electron 43 requires. The binary lands in the `electron` package's `dist/` folder — `apps/electron-host/node_modules/electron/dist/`, or `node_modules/electron/dist/` at the workspace root if npm hoists it.
 
 ### 2. Smoke-test the shell directly
 
@@ -84,7 +84,7 @@ The Rust launchers (`ot_core::electron_host`) resolve the Electron binary in thi
 
 1. **`OT_ELECTRON_BIN`** env var — point at an explicit binary for testing or CI.
 2. **Engine cache** — `<app-data>/one-terminal/engines/electron/<version>/` — populated by the engine picker's download flow for production catalog installs.
-3. **`node_modules/electron/dist/`** — walks up from the shell folder to the monorepo root, finding the hoisted npm package. This is the normal dev path after `npm run setup:electron-host`.
+3. **`node_modules/electron/dist/`** — walks up from the shell folder to the monorepo root, finding the npm package whether it is nested under the shell or hoisted to the root. This is the normal dev path after `npm run setup:electron-host`.
 
 The shell folder itself is resolved as:
 
