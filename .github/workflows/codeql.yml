@@ -22,10 +22,12 @@ jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
-      actions: read
-      # Upload results. Granted at job level so Dependabot's read-only token gets it too.
+      # Upload results. Granted here, not at the top level, so any job added later stays
+      # read-only; an explicit grant also lifts Dependabot's default read-only token.
+      # (`actions: read` is only needed in private repositories.)
       security-events: write
     strategy:
       fail-fast: false
@@ -35,6 +37,10 @@ jobs:
         language: [actions, javascript-typescript, rust]
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Don't leave the security-events token in .git/config, where code the
+          # extractor loads (build scripts, proc-macros) could read it.
+          persist-credentials: false
       - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
