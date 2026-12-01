@@ -1,0 +1,50 @@
+name: CodeQL
+
+# Advanced setup instead of GitHub's default setup: default setup never analyses
+# Dependabot's PRs (their check ends neutral with "configurations not found"), so
+# dependency bumps would only be scanned after they merge. Default setup must stay
+# off in Settings → Code security; GitHub rejects this workflow's uploads while it is on.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 5 * * 2" # Tuesdays 05:41 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Upload results. Granted here, not at the top level, so any job added later stays
+      # read-only; an explicit grant also lifts Dependabot's default read-only token.
+      # (`actions: read` is only needed in private repositories.)
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same languages as the default setup it replaces. `none` analyses the source
+        # without building it, so the job needs no Rust toolchain, Node or system libraries.
+        language: [actions, javascript-typescript, rust]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Don't leave the security-events token in .git/config, where code the
+          # extractor loads (build scripts, proc-macros) could read it.
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
