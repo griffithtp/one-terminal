@@ -197,8 +197,10 @@ injected by the Terminal into each webview it hosts.
   PRs — upgrade the dependency, or add a `deny.toml` `ignore` entry whose reason shows the
   advisory doesn't apply. Never disable the job.
 - `.github/dependabot.yml` opens grouped weekly update PRs (npm, Cargo, GitHub Actions)
-  and grouped security-fix PRs. A bump to a dependency that ships to scaffolded
-  workspaces must go through the framework-upgrade workflow before it merges.
+  and grouped security-fix PRs. npm and Cargo updates are lockfile-only, so they never
+  edit a manifest the scaffolder extracts. Bumps outside a manifest's range are deliberate
+  PRs that go through the framework-upgrade workflow, as does any security fix that
+  Dependabot can only deliver by editing a manifest.
 - `.github/workflows/codeql.yml` runs CodeQL (Actions, JavaScript/TypeScript, Rust) on
   every PR, on `main` and weekly. It replaces GitHub's default setup, which skips
   Dependabot's PRs, so keep default setup off in Settings → Code security.
