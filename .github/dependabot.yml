@@ -1,13 +1,16 @@
 # Dependabot version and security updates.
 #
-# Grouped so there is about one PR per ecosystem per week, plus one per ecosystem for
-# security fixes, instead of one PR per package. Major versions stay separate: they can
-# need code changes and deserve their own review.
+# npm and Cargo are **lockfile-only**: Dependabot updates package-lock.json / Cargo.lock
+# within the ranges the manifests already allow and never edits a package.json or
+# Cargo.toml. Manifests are extracted into the scaffolder's templates, so editing them would
+# fail the template-drift check on every PR. Bumps outside a range (majors, and 0.x minors in
+# Cargo) are deliberate PRs: they usually need code changes, a template refresh and a
+# scaffolder migration (.ai/skills/framework-upgrade/SKILL.md). A security fix that exists
+# only outside the allowed range may still edit a manifest; refresh templates on that PR.
 #
-# A bump to a dependency that ships to scaffolded workspaces fails the template-drift check
-# until the templates are refreshed. Check out the PR branch and follow the
-# framework-upgrade workflow (.ai/skills/framework-upgrade/SKILL.md). The same goes for
-# fdc3-plugin.js / ot-telemetry.js when their bundled dependencies move: regenerate them.
+# Updates are grouped so there is about one PR per ecosystem per week, plus one per
+# ecosystem for security fixes. If fdc3-plugin.js / ot-telemetry.js depend on a package
+# that moved, regenerate them on the PR.
 #
 # Commit prefixes follow commitlint.config.js (Conventional Commits, scope `deps`).
 
@@ -17,6 +20,7 @@ updates:
   - package-ecosystem: "npm"
     # The root lockfile covers every workspace (apps/*, packages/*).
     directory: "/"
+    versioning-strategy: "lockfile-only"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -45,6 +49,7 @@ updates:
   - package-ecosystem: "cargo"
     # The workspace Cargo.lock at the root covers every crate.
     directory: "/"
+    versioning-strategy: "lockfile-only"
     schedule:
       interval: "weekly"
       day: "monday"
