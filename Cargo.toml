@@ -21,7 +21,7 @@ serde_json = "1"
 tokio = { version = "1.50.0", features = ["full"] }
 
 # Utilities
-rand = "0.8"
+rand = "0.10"
 url  = "2"
 
 # HTTP / WebSocket
@@ -43,10 +43,10 @@ futures-util      = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
 
 # Engine runtime cache (download/verify/extract)
-sha2 = "0.10"
+sha2 = "0.11"
 hex  = "0.4"
 # Widget telemetry tokens (packages/ot-telemetry, feature `ingress`).
-hmac = "0.12"
+hmac = "0.13"
 zip  = { version = "9.6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 # Logging, tracing and OpenTelemetry (packages/ot-telemetry). The opentelemetry*
