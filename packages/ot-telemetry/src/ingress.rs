@@ -24,7 +24,7 @@ use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::Router;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
@@ -115,7 +115,8 @@ impl Ingress {
         listener.set_nonblocking(true)?;
         let url = format!("http://{}{RECORDS_PATH}", listener.local_addr()?);
         let mut key = [0u8; 32];
-        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut key);
+        rand::TryRng::try_fill_bytes(&mut rand::rngs::SysRng, &mut key)
+            .map_err(|e| std::io::Error::other(format!("OS random number generator: {e}")))?;
         let shared = Arc::new(Shared {
             key,
             relay: Relay::new(),
