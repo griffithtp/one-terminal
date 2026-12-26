@@ -29,11 +29,11 @@ futures-util      = "0.3"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
 
 # Engine runtime cache (download/verify/extract)
-sha2 = "0.10"
+sha2 = "0.11"
 hex  = "0.4"
 # Widget telemetry endpoint (packages/ot-telemetry, feature `ingress`).
-hmac = "0.12"
-rand = "0.8"
+hmac = "0.13"
+rand = "0.10"
 axum = { version = "0.7", features = ["ws"] }
 zip  = { version = "9.6", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # Widget URL policy (packages/ot-core) and the Terminal's URL handling.

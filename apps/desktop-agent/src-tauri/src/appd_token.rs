@@ -31,9 +31,14 @@ pub struct AppdToken(pub String);
 
 /// 256 random bits from the OS, hex-encoded.
 pub fn generate() -> String {
-    use rand::RngCore;
+    use rand::TryRng;
     let mut bytes = [0u8; 32];
-    rand::rngs::OsRng.fill_bytes(&mut bytes);
+    // The OS generator, not the thread-local one: this is a credential. It
+    // only fails if the OS has no entropy source, and the agent can't run
+    // safely without one.
+    rand::rngs::SysRng
+        .try_fill_bytes(&mut bytes)
+        .expect("OS random number generator unavailable");
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 

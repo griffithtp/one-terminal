@@ -12,15 +12,15 @@ pub fn now_ms() -> u64 {
 }
 
 pub fn new_uuid() -> String {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
     format!(
         "{:08x}-{:04x}-4{:03x}-{:04x}-{:012x}",
-        rng.gen::<u32>(),
-        rng.gen::<u16>(),
-        rng.gen::<u16>() & 0x0fff,
-        (rng.gen::<u16>() & 0x3fff) | 0x8000,
-        rng.gen::<u64>() & 0x0000_ffff_ffff_ffff,
+        rng.random::<u32>(),
+        rng.random::<u16>(),
+        rng.random::<u16>() & 0x0fff,
+        (rng.random::<u16>() & 0x3fff) | 0x8000,
+        rng.random::<u64>() & 0x0000_ffff_ffff_ffff,
     )
 }
 
