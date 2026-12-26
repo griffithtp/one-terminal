@@ -167,19 +167,15 @@ mod tests {
     #[test]
     fn new_uuid_is_a_random_v4_uuid() {
         let a = new_uuid();
-        assert_eq!(a.len(), 36, "{a}");
         let parts: Vec<&str> = a.split('-').collect();
-        assert_eq!(
-            parts.iter().map(|p| p.len()).collect::<Vec<_>>(),
-            [8, 4, 4, 4, 12],
-            "{a}"
-        );
-        assert!(a.chars().all(|c| c == '-' || c.is_ascii_hexdigit()), "{a}");
-        assert!(parts[2].starts_with('4'), "version nibble: {a}");
+        let lens: Vec<usize> = parts.iter().map(|p| p.len()).collect();
+        assert_eq!(lens, [8, 4, 4, 4, 12]);
+        assert!(a.chars().all(|c| c == '-' || c.is_ascii_hexdigit()));
+        assert!(parts[2].starts_with('4'), "version nibble must be 4");
         assert!(
             matches!(&parts[3][..1], "8" | "9" | "a" | "b"),
-            "variant: {a}"
+            "variant bits must be 10"
         );
-        assert_ne!(a, new_uuid());
+        assert!(a != new_uuid(), "two ids must differ");
     }
 }
