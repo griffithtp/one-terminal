@@ -114,9 +114,7 @@ Returns all registered applications.
 
 ```json
 {
-  "applications": [
-    /* AppD[] */
-  ],
+  "applications": [/* AppD[] */],
   "message": "OK"
 }
 ```

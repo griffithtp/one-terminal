@@ -23,8 +23,7 @@ export async function applyDepBump(
   if (cargoDeps.length > 0) {
     const toml = parse(raw) as Record<string, unknown>;
     const wsDeps = (toml["workspace"] as Record<string, unknown> | undefined)?.["dependencies"] as
-      | Record<string, unknown>
-      | undefined;
+      Record<string, unknown> | undefined;
 
     if (wsDeps) {
       for (const { name, newVersion } of cargoDeps) {

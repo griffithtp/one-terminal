@@ -33,9 +33,7 @@ interface ArmedSource {
 const DRAG_THRESHOLD_SQ = 5 * 5;
 
 export type TabDragEndResult =
-  | { kind: "click"; stackPath: number[]; tabIndex: number }
-  | { kind: "drop" }
-  | { kind: "noop" };
+  { kind: "click"; stackPath: number[]; tabIndex: number } | { kind: "drop" } | { kind: "noop" };
 
 /**
  * Tab drag lifecycle with click/drag disambiguation.

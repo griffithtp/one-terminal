@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { writeFetch, writeRefusal } from "../writeAuth";
 import type { AppD, AppType, EngineBinding, EngineCatalog, EngineFamily, OsKey } from "../types";
 
@@ -374,7 +374,7 @@ export default function AppForm({ existingApp, onSave, onCancel }: Props) {
 
   // ── Submit ───────────────────────────────────────────────────────────────────
 
-  const handleSubmit = async (ev: React.FormEvent) => {
+  const handleSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
     if (!validate()) return;
 
