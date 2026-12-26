@@ -931,6 +931,9 @@ pub fn run() {
                     .item(&exit_item)
                     .build()?;
 
+                // `icon_templated` replaces this in tauri 2.13, but this file is
+                // copied into existing workspaces that may still lock 2.12.
+                #[allow(deprecated)]
                 let _tray = TrayIconBuilder::with_id("main")
                     .icon(app.default_window_icon().unwrap().clone())
                     .icon_as_template(true)

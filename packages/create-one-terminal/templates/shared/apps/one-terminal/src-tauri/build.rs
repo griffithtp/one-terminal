@@ -27,8 +27,8 @@ const WINDOWS_APP_MANIFEST: &str = r#"<assembly xmlns="urn:schemas-microsoft-com
 "#;
 
 /// On Windows MSVC, embeds the app manifest with linker arguments and tells `tauri-build`
-/// not to add its own. `tauri-build` links the manifest into binaries only, so `cargo test`
-/// executables load comctl32 v5 and exit before any test runs with
+/// not to add its own. `tauri-build` before 2.8 links the manifest into binaries only, so
+/// `cargo test` executables load comctl32 v5 and exit before any test runs with
 /// `STATUS_ENTRYPOINT_NOT_FOUND` (0xc0000139). `cargo:rustc-link-arg` applies to every
 /// target, tests included. Other targets keep `tauri-build`'s default manifest.
 fn windows_attributes() -> tauri_build::WindowsAttributes {
