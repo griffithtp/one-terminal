@@ -11,16 +11,19 @@ pub fn now_ms() -> u64 {
         .as_millis() as u64
 }
 
+/// A random (version 4) UUID string.
+///
+/// Built on `rand::random`, which means the same in rand 0.8 and 0.10: this
+/// file is copied into scaffolded workspaces that may still pin rand 0.8.
 pub fn new_uuid() -> String {
-    use rand::RngExt;
-    let mut rng = rand::rng();
+    let r: u128 = rand::random();
     format!(
         "{:08x}-{:04x}-4{:03x}-{:04x}-{:012x}",
-        rng.random::<u32>(),
-        rng.random::<u16>(),
-        rng.random::<u16>() & 0x0fff,
-        (rng.random::<u16>() & 0x3fff) | 0x8000,
-        rng.random::<u64>() & 0x0000_ffff_ffff_ffff,
+        (r >> 96) as u32,
+        (r >> 80) as u16,
+        (r >> 64) as u16 & 0x0fff,
+        ((r >> 48) as u16 & 0x3fff) | 0x8000,
+        r as u64 & 0x0000_ffff_ffff_ffff,
     )
 }
 
@@ -152,12 +155,31 @@ pub trait BrokerEvents: Send + Sync {
 
 #[cfg(test)]
 mod tests {
-    use super::format_iso;
+    use super::{format_iso, new_uuid};
 
     #[test]
     fn formats_rfc3339_timestamps() {
         assert_eq!(format_iso(0), "1970-01-01T00:00:00.000Z");
         assert_eq!(format_iso(951_782_400_123), "2000-02-29T00:00:00.123Z");
         assert_eq!(format_iso(1_793_491_200_000), "2026-11-01T00:00:00.000Z");
+    }
+
+    #[test]
+    fn new_uuid_is_a_random_v4_uuid() {
+        let a = new_uuid();
+        assert_eq!(a.len(), 36, "{a}");
+        let parts: Vec<&str> = a.split('-').collect();
+        assert_eq!(
+            parts.iter().map(|p| p.len()).collect::<Vec<_>>(),
+            [8, 4, 4, 4, 12],
+            "{a}"
+        );
+        assert!(a.chars().all(|c| c == '-' || c.is_ascii_hexdigit()), "{a}");
+        assert!(parts[2].starts_with('4'), "version nibble: {a}");
+        assert!(
+            matches!(&parts[3][..1], "8" | "9" | "a" | "b"),
+            "variant: {a}"
+        );
+        assert_ne!(a, new_uuid());
     }
 }
